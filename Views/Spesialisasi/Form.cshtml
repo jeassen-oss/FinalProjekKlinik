@@ -1,0 +1,30 @@
+@model Specialty
+@{
+    var baru = Model.Id == 0;
+    ViewData["Title"] = baru ? "Tambah spesialisasi" : "Ubah spesialisasi";
+}
+
+<div class="page-head"><h1>@ViewData["Title"]</h1></div>
+
+<div class="form-panel">
+    <form asp-action="@(baru ? "Create" : "Edit")" asp-route-id="@(baru ? null : Model.Id.ToString())" method="post">
+        <div asp-validation-summary="ModelOnly"></div>
+        @if (!baru) { <input type="hidden" asp-for="Id" /> }
+
+        <div class="field">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" placeholder="Contoh: Penyakit Dalam" />
+            <span asp-validation-for="Name" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Description" class="field-error"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Simpan spesialisasi</button>
+            <a class="btn btn-quiet" asp-action="Index">Batal</a>
+        </div>
+    </form>
+</div>

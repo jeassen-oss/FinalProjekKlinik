@@ -1,0 +1,40 @@
+@model List<Specialty>
+@{
+    ViewData["Title"] = "Spesialisasi";
+}
+
+<div class="page-head">
+    <div><h1>Spesialisasi</h1><p>Bidang keahlian dokter yang tersedia di klinik.</p></div>
+    <a class="btn btn-primary" asp-action="Create">Tambah spesialisasi</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty"><p>Belum ada spesialisasi. Tambahkan dulu sebelum mendaftarkan dokter.</p><a class="btn btn-primary" asp-action="Create">Tambah spesialisasi</a></div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Nama</th><th>Deskripsi</th><th>Jumlah dokter</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td><strong>@s.Name</strong></td>
+                    <td>@(string.IsNullOrWhiteSpace(s.Description) ? "-" : s.Description)</td>
+                    <td>@s.Doctors.Count</td>
+                    <td>
+                        <div class="cell-actions">
+                            <a class="btn btn-quiet btn-sm" asp-action="Edit" asp-route-id="@s.Id">Ubah</a>
+                            <form asp-action="Delete" asp-route-id="@s.Id" method="post" onsubmit="return confirm('Hapus spesialisasi @s.Name?');">
+                                <button class="btn btn-danger-quiet btn-sm" type="submit">Hapus</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
