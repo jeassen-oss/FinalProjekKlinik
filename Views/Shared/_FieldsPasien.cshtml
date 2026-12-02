@@ -1,0 +1,33 @@
+@model Patient
+
+<div class="field">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="field-error"></span>
+</div>
+<div class="row">
+    <div class="col-md-6 field">
+        <label asp-for="BirthDate" class="form-label"></label>
+        <input asp-for="BirthDate" class="form-control" />
+        <span asp-validation-for="BirthDate" class="field-error"></span>
+    </div>
+    <div class="col-md-6 field">
+        <label asp-for="Gender" class="form-label"></label>
+        <select asp-for="Gender" class="form-select">
+            <option value="">Pilih...</option>
+            <option value="Laki-laki">Laki-laki</option>
+            <option value="Perempuan">Perempuan</option>
+        </select>
+        <span asp-validation-for="Gender" class="field-error"></span>
+    </div>
+</div>
+<div class="field">
+    <label asp-for="Phone" class="form-label"></label>
+    <input asp-for="Phone" class="form-control" inputmode="tel" />
+    <span asp-validation-for="Phone" class="field-error"></span>
+</div>
+<div class="field">
+    <label asp-for="Address" class="form-label"></label>
+    <textarea asp-for="Address" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Address" class="field-error"></span>
+</div>

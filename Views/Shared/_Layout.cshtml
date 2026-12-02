@@ -1,0 +1,92 @@
+@inject IConfiguration Config
+@{
+    var namaKlinik = Config["Klinik:Nama"] ?? "Klinik";
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var act = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var admin = User.IsInRole("Admin");
+    var pasien = User.IsInRole("Pasien");
+    string Aktif(string c) => ctrl == c ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - @namaKlinik</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg">
+            <div class="container">
+                <a class="brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark" aria-hidden="true"></span>@namaKlinik
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuUtama" aria-controls="menuUtama" aria-expanded="false" aria-label="Buka menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="menuUtama">
+                    <ul class="navbar-nav me-auto">
+                        @if (admin)
+                        {
+                            <li class="nav-item"><a class="nav-link @(act == "Dashboard" ? "active" : "")" asp-controller="Home" asp-action="Dashboard">Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link @Aktif("JanjiTemu")" asp-controller="JanjiTemu" asp-action="Index">Janji temu</a></li>
+                            <li class="nav-item"><a class="nav-link @Aktif("Pasien")" asp-controller="Pasien" asp-action="Index">Pasien</a></li>
+                            <li class="nav-item"><a class="nav-link @Aktif("Dokter")" asp-controller="Dokter" asp-action="Index">Dokter</a></li>
+                            <li class="nav-item"><a class="nav-link @Aktif("Spesialisasi")" asp-controller="Spesialisasi" asp-action="Index">Spesialisasi</a></li>
+                            <li class="nav-item"><a class="nav-link @Aktif("Jadwal")" asp-controller="Jadwal" asp-action="Index">Jadwal</a></li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link @(ctrl == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">Beranda</a></li>
+                            <li class="nav-item"><a class="nav-link @Aktif("Jadwal")" asp-controller="Jadwal" asp-action="Index">Jadwal dokter</a></li>
+                            @if (pasien)
+                            {
+                                <li class="nav-item"><a class="nav-link @Aktif("JanjiTemu")" asp-controller="JanjiTemu" asp-action="Index">Janji temu saya</a></li>
+                                <li class="nav-item"><a class="nav-link @Aktif("Profil")" asp-controller="Profil" asp-action="Index">Data diri</a></li>
+                            }
+                        }
+                    </ul>
+                    <div class="nav-user">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <span class="nav-username">@User.Identity?.Name</span>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-quiet btn-sm">Keluar</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-quiet btn-sm" asp-controller="Account" asp-action="Login">Masuk</a>
+                            <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register">Daftar pasien</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container page">
+        @if (TempData["Success"] is string ok)
+        {
+            <div class="notice notice-ok" role="status">@ok</div>
+        }
+        @if (TempData["Error"] is string err)
+        {
+            <div class="notice notice-err" role="alert">@err</div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">&copy; @DateTime.Now.Year @namaKlinik. Jam pelayanan mengikuti jadwal praktik masing-masing dokter.</div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
