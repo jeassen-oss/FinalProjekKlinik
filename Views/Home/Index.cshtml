@@ -1,0 +1,89 @@
+@model HomeVM
+@{
+    ViewData["Title"] = "Beranda";
+    var admin = User.IsInRole("Admin");
+    var pasien = User.IsInRole("Pasien");
+}
+
+<section class="hero">
+    <div class="hero-copy">
+        <h1>Lihat dokter yang praktik, lalu buat janji temu dari rumah.</h1>
+        <p>Daftar sekali, pilih jadwal dokter yang masih punya kuota, dan pantau status janji temu Anda tanpa perlu datang untuk mengantre.</p>
+        <div class="hero-actions">
+            @if (admin)
+            {
+                <a class="btn btn-primary btn-lg" asp-controller="Home" asp-action="Dashboard">Buka dashboard</a>
+                <a class="btn btn-quiet btn-lg" asp-controller="JanjiTemu" asp-action="Index">Konfirmasi janji temu</a>
+            }
+            else if (pasien)
+            {
+                <a class="btn btn-primary btn-lg" asp-controller="Jadwal" asp-action="Index">Pilih jadwal dokter</a>
+                <a class="btn btn-quiet btn-lg" asp-controller="JanjiTemu" asp-action="Index">Janji temu saya</a>
+            }
+            else
+            {
+                <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Register">Daftar sebagai pasien</a>
+                <a class="btn btn-quiet btn-lg" asp-controller="Jadwal" asp-action="Index">Lihat semua jadwal</a>
+            }
+        </div>
+        <p class="hero-meta"><strong>@Model.JumlahDokter dokter</strong> dari <strong>@Model.JumlahSpesialis spesialisasi</strong> melayani di klinik kami.</p>
+    </div>
+
+    <div class="board" aria-label="Dokter yang praktik hari ini">
+        <div class="board-head">
+            <h2>Praktik hari ini</h2>
+            <span>@WaktuHelper.Format(Model.Hari)</span>
+        </div>
+
+        @if (!Model.Baris.Any())
+        {
+            <div class="board-empty">
+                Tidak ada dokter yang praktik hari ini. Lihat <a asp-controller="Jadwal" asp-action="Index">jadwal hari lain</a>.
+            </div>
+        }
+
+        @foreach (var b in Model.Baris)
+        {
+            <div class="board-row @(b.Berakhir ? "is-over" : "")">
+                <div class="board-time">@WaktuHelper.Jam(b.Jadwal.StartTime) – @WaktuHelper.Jam(b.Jadwal.EndTime)</div>
+                <div class="board-doc">
+                    <strong>@b.Jadwal.Doctor?.Name</strong>
+                    <small>@(b.Jadwal.Doctor?.Specialty?.Name ?? "Umum")</small>
+                </div>
+                <div>
+                    @if (b.Berakhir)
+                    {
+                        <span class="pill pill-over">Sudah selesai</span>
+                    }
+                    else if (b.Sisa == 0)
+                    {
+                        <span class="pill pill-full">Kuota penuh</span>
+                    }
+                    else if (b.Sisa <= 3)
+                    {
+                        <span class="pill pill-low">Sisa @b.Sisa</span>
+                    }
+                    else
+                    {
+                        <span class="pill pill-open">Sisa @b.Sisa</span>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<ol class="steps">
+    <li>
+        <h3>Daftar dan lengkapi data diri</h3>
+        <p>Isi nama, tanggal lahir, kontak, dan alamat satu kali saja. Data ini dipakai di setiap kunjungan.</p>
+    </li>
+    <li>
+        <h3>Pilih dokter dan tanggal</h3>
+        <p>Cari dokter berdasarkan spesialisasi atau hari, lalu pilih tanggal yang kuotanya masih tersedia.</p>
+    </li>
+    <li>
+        <h3>Tunggu konfirmasi</h3>
+        <p>Admin klinik memeriksa permintaan Anda. Statusnya bisa dilihat kapan saja di halaman janji temu.</p>
+    </li>
+</ol>

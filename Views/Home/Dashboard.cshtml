@@ -1,0 +1,86 @@
+@model DashboardVM
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Dashboard</h1>
+        <p>@WaktuHelper.Format(WaktuHelper.Hari)</p>
+    </div>
+</div>
+
+<div class="ledger">
+    <div class="@(Model.Menunggu > 0 ? "alert-num" : "")"><b>@Model.Menunggu</b><span>Menunggu konfirmasi</span></div>
+    <div><b>@Model.Pasien</b><span>Pasien terdaftar</span></div>
+    <div><b>@Model.Dokter</b><span>Dokter</span></div>
+    <div><b>@Model.Spesialisasi</b><span>Spesialisasi</span></div>
+</div>
+
+<div class="section-title">
+    <h2>Perlu dikonfirmasi</h2>
+    @if (Model.Menunggu > Model.PerluKonfirmasi.Count)
+    {
+        <a asp-controller="JanjiTemu" asp-action="Index" asp-route-status="Pending">Lihat semua @Model.Menunggu</a>
+    }
+</div>
+
+@if (!Model.PerluKonfirmasi.Any())
+{
+    <div class="empty"><p>Tidak ada janji temu yang menunggu konfirmasi.</p></div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Jadwal kunjungan</th><th>Pasien</th><th>Dokter</th><th>Keluhan</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var a in Model.PerluKonfirmasi)
+            {
+                <tr>
+                    <td>@WaktuHelper.FormatPendek(a.AppointmentDate)<small>@WaktuHelper.Jam(a.AppointmentTime)</small></td>
+                    <td>@a.Patient?.Name<small>@a.Patient?.Phone</small></td>
+                    <td>@a.Doctor?.Name<small>@a.Doctor?.Specialty?.Name</small></td>
+                    <td>@a.Complaint</td>
+                    <td>
+                        <div class="cell-actions">
+                            <form asp-controller="JanjiTemu" asp-action="Konfirmasi" asp-route-id="@a.Id" asp-route-kembali="dashboard" method="post">
+                                <button class="btn btn-good btn-sm" type="submit">Konfirmasi</button>
+                            </form>
+                            <form asp-controller="JanjiTemu" asp-action="Tolak" asp-route-id="@a.Id" asp-route-kembali="dashboard" method="post">
+                                <button class="btn btn-danger-quiet btn-sm" type="submit">Tolak</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+
+<div class="section-title"><h2>Kunjungan hari ini</h2></div>
+
+@if (!Model.HariIni.Any())
+{
+    <div class="empty"><p>Belum ada janji temu untuk hari ini.</p></div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Jam</th><th>Pasien</th><th>Dokter</th><th>Status</th></tr></thead>
+            <tbody>
+            @foreach (var a in Model.HariIni)
+            {
+                <tr>
+                    <td>@WaktuHelper.Jam(a.AppointmentTime)</td>
+                    <td>@a.Patient?.Name</td>
+                    <td>@a.Doctor?.Name<small>@a.Doctor?.Specialty?.Name</small></td>
+                    <td><span class="status status-@StatusJanji.Css(a.Status)">@StatusJanji.Label(a.Status)</span></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
