@@ -1,0 +1,60 @@
+@model List<Doctor>
+@{
+    ViewData["Title"] = "Dokter";
+    var q = ViewBag.Q as string;
+}
+
+<div class="page-head">
+    <div><h1>Dokter</h1><p>Kelola daftar dokter. Atur jam praktiknya di menu Jadwal.</p></div>
+    <a class="btn btn-primary" asp-action="Create">Tambah dokter</a>
+</div>
+
+<form method="get" class="filter-bar">
+    <div>
+        <label class="form-label" for="q">Cari nama dokter</label>
+        <input class="form-control" id="q" name="q" value="@q" />
+    </div>
+    <button class="btn btn-primary" type="submit">Cari</button>
+    @if (!string.IsNullOrEmpty(q)) { <a class="btn btn-quiet" asp-action="Index">Reset</a> }
+</form>
+
+@if (!Model.Any())
+{
+    <div class="empty"><p>Belum ada dokter.</p><a class="btn btn-primary" asp-action="Create">Tambah dokter</a></div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Nama</th><th>Spesialisasi</th><th>Telepon</th><th>Jadwal praktik</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var d in Model)
+            {
+                <tr>
+                    <td><strong>@d.Name</strong></td>
+                    <td>@(d.Specialty?.Name ?? "-")</td>
+                    <td>@(string.IsNullOrWhiteSpace(d.Phone) ? "-" : d.Phone)</td>
+                    <td>
+                        @if (d.Schedules.Any())
+                        {
+                            @string.Join(", ", d.Schedules.OrderBy(s => WaktuHelper.UrutHari(s.Day)).Select(s => WaktuHelper.HariIndonesia(s.Day)).Distinct())
+                        }
+                        else
+                        {
+                            <span class="text-muted">Belum ada jadwal</span>
+                        }
+                    </td>
+                    <td>
+                        <div class="cell-actions">
+                            <a class="btn btn-quiet btn-sm" asp-action="Edit" asp-route-id="@d.Id">Ubah</a>
+                            <form asp-action="Delete" asp-route-id="@d.Id" method="post" onsubmit="return confirm('Hapus dokter @d.Name? Semua jadwal dan janji temu dokter ini ikut terhapus.');">
+                                <button class="btn btn-danger-quiet btn-sm" type="submit">Hapus</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
