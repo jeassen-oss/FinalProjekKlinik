@@ -1,0 +1,24 @@
+@model Patient
+@{
+    ViewData["Title"] = "Ubah data pasien";
+    var akun = Model.Users.FirstOrDefault()?.Username;
+}
+
+<div class="page-head">
+    <div>
+        <h1>Ubah data pasien</h1>
+        @if (akun != null) { <p>Akun login: <strong>@akun</strong></p> }
+    </div>
+</div>
+
+<div class="form-panel">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <div asp-validation-summary="ModelOnly"></div>
+        <input type="hidden" asp-for="Id" />
+        <partial name="_FieldsPasien" model="Model" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Simpan perubahan</button>
+            <a class="btn btn-quiet" asp-action="Index">Batal</a>
+        </div>
+    </form>
+</div>
