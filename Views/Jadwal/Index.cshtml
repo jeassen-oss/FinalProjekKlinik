@@ -1,0 +1,94 @@
+@model JadwalIndexVM
+@{
+    ViewData["Title"] = "Jadwal dokter";
+    var admin = User.IsInRole("Admin");
+    var pasien = User.IsInRole("Pasien");
+    var namaHariIni = WaktuHelper.NamaHari(WaktuHelper.Hari);
+}
+
+<div class="page-head">
+    <div>
+        <h1>Jadwal dokter</h1>
+        <p>Kuota adalah jumlah maksimal pasien per hari praktik. Sisa kuota untuk tanggal tertentu terlihat saat Anda membuat janji.</p>
+    </div>
+    @if (admin)
+    {
+        <a class="btn btn-primary" asp-action="Create">Tambah jadwal</a>
+    }
+</div>
+
+<form method="get" class="filter-bar">
+    <div>
+        <label class="form-label" for="spesialisasiId">Spesialisasi</label>
+        <select class="form-select" id="spesialisasiId" name="spesialisasiId">
+            <option value="">Semua spesialisasi</option>
+            @foreach (var s in Model.Spesialisasi)
+            {
+                <option value="@s.Id" selected="@(Model.SpesialisasiId == s.Id)">@s.Name</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label class="form-label" for="hari">Hari</label>
+        <select class="form-select" id="hari" name="hari">
+            <option value="">Semua hari</option>
+            @foreach (var h in WaktuHelper.UrutanHari)
+            {
+                <option value="@h" selected="@(Model.Hari == h)">@h</option>
+            }
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Terapkan</button>
+    @if (Model.SpesialisasiId.HasValue || !string.IsNullOrEmpty(Model.Hari))
+    {
+        <a class="btn btn-quiet" asp-action="Index">Reset</a>
+    }
+</form>
+
+@if (!Model.Items.Any())
+{
+    <div class="empty">
+        <p>Tidak ada jadwal yang cocok dengan filter ini.</p>
+        @if (admin) { <a class="btn btn-primary" asp-action="Create">Tambah jadwal</a> }
+    </div>
+}
+
+@foreach (var grup in Model.Items.GroupBy(s => WaktuHelper.HariIndonesia(s.Day)))
+{
+    <section class="day-block">
+        <div>
+            <h2 class="day-name">@grup.Key</h2>
+            @if (grup.Key == namaHariIni) { <span class="day-today">Hari ini</span> }
+        </div>
+        <div>
+            @foreach (var s in grup)
+            {
+                <div class="slot">
+                    <div class="slot-time">@WaktuHelper.Jam(s.StartTime)<span>–</span>@WaktuHelper.Jam(s.EndTime)</div>
+                    <div class="slot-doc">
+                        <strong>@s.Doctor?.Name</strong>
+                        <small>@(s.Doctor?.Specialty?.Name ?? "Umum")</small>
+                    </div>
+                    <div class="slot-quota">Kuota @s.Quota pasien</div>
+                    <div class="slot-act">
+                        @if (admin)
+                        {
+                            <a class="btn btn-quiet btn-sm" asp-action="Edit" asp-route-id="@s.Id">Ubah</a>
+                            <form asp-action="Delete" asp-route-id="@s.Id" method="post" onsubmit="return confirm('Hapus jadwal ini? Janji temu yang terkait tetap ada, tetapi tidak lagi terhubung ke jadwal.');">
+                                <button type="submit" class="btn btn-danger-quiet btn-sm">Hapus</button>
+                            </form>
+                        }
+                        else if (pasien)
+                        {
+                            <a class="btn btn-primary btn-sm" asp-controller="JanjiTemu" asp-action="Create" asp-route-scheduleId="@s.Id">Buat janji</a>
+                        }
+                        else
+                        {
+                            <a class="btn btn-quiet btn-sm" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Create", "JanjiTemu", new { scheduleId = s.Id })">Masuk untuk membuat janji</a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}

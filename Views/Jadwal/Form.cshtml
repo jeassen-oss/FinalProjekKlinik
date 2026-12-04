@@ -1,0 +1,52 @@
+@model Schedule
+@{
+    var baru = Model.Id == 0;
+    ViewData["Title"] = baru ? "Tambah jadwal" : "Ubah jadwal";
+}
+
+<div class="page-head"><h1>@ViewData["Title"]</h1></div>
+
+<div class="form-panel">
+    <form asp-action="@(baru ? "Create" : "Edit")" asp-route-id="@(baru ? null : Model.Id.ToString())" method="post">
+        <div asp-validation-summary="ModelOnly"></div>
+        @if (!baru) { <input type="hidden" asp-for="Id" /> }
+
+        <div class="field">
+            <label asp-for="DoctorId" class="form-label"></label>
+            <select asp-for="DoctorId" class="form-select" asp-items="@((IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Dokter)">
+                <option value="">Pilih dokter...</option>
+            </select>
+            <span asp-validation-for="DoctorId" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Day" class="form-label"></label>
+            <select asp-for="Day" class="form-select" asp-items="@((IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Hari)">
+                <option value="">Pilih hari...</option>
+            </select>
+            <span asp-validation-for="Day" class="field-error"></span>
+        </div>
+        <div class="row">
+            <div class="col-sm-6 field">
+                <label asp-for="StartTime" class="form-label"></label>
+                <input asp-for="StartTime" class="form-control" />
+                <span asp-validation-for="StartTime" class="field-error"></span>
+            </div>
+            <div class="col-sm-6 field">
+                <label asp-for="EndTime" class="form-label"></label>
+                <input asp-for="EndTime" class="form-control" />
+                <span asp-validation-for="EndTime" class="field-error"></span>
+            </div>
+        </div>
+        <div class="field">
+            <label asp-for="Quota" class="form-label"></label>
+            <input asp-for="Quota" class="form-control" type="number" min="1" max="500" />
+            <span asp-validation-for="Quota" class="field-error"></span>
+            <div class="form-hint">Jumlah maksimal pasien yang bisa dilayani dokter ini setiap kali praktik.</div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Simpan jadwal</button>
+            <a class="btn btn-quiet" asp-action="Index">Batal</a>
+        </div>
+    </form>
+</div>
