@@ -1,0 +1,97 @@
+@model JanjiTemuIndexVM
+@{
+    ViewData["Title"] = Model.Admin ? "Janji temu" : "Janji temu saya";
+    string Tab(string? s) => (Model.Status ?? "") == (s ?? "") ? "on" : "";
+}
+
+<div class="page-head">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        @if (Model.Admin)
+        {
+            <p>Konfirmasi atau tolak permintaan pasien, lalu tandai selesai setelah pasien dilayani.</p>
+        }
+        else
+        {
+            <p>Pantau status permintaan Anda. Admin klinik akan mengonfirmasi setelah memeriksa jadwal.</p>
+        }
+    </div>
+    @if (!Model.Admin)
+    {
+        <a class="btn btn-primary" asp-controller="Jadwal" asp-action="Index">Buat janji baru</a>
+    }
+</div>
+
+<div class="tabs">
+    <a class="@Tab(null)" asp-action="Index">Semua</a>
+    @foreach (var s in StatusJanji.Semua)
+    {
+        <a class="@Tab(s)" asp-action="Index" asp-route-status="@s">@StatusJanji.Label(s)</a>
+    }
+</div>
+
+@if (!Model.Items.Any())
+{
+    <div class="empty">
+        <p>@(Model.Admin ? "Belum ada janji temu pada kategori ini." : "Anda belum punya janji temu.")</p>
+        @if (!Model.Admin)
+        {
+            <a class="btn btn-primary" asp-controller="Jadwal" asp-action="Index">Lihat jadwal dokter</a>
+        }
+    </div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Jadwal kunjungan</th>
+                    @if (Model.Admin) { <th>Pasien</th> }
+                    <th>Dokter</th>
+                    <th>Keluhan</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var a in Model.Items)
+            {
+                var st = StatusJanji.Normal(a.Status);
+                <tr>
+                    <td>@WaktuHelper.FormatPendek(a.AppointmentDate)<small>@WaktuHelper.Jam(a.AppointmentTime)</small></td>
+                    @if (Model.Admin)
+                    {
+                        <td>@a.Patient?.Name<small>@a.Patient?.Phone</small></td>
+                    }
+                    <td>@a.Doctor?.Name<small>@a.Doctor?.Specialty?.Name</small></td>
+                    <td>@a.Complaint</td>
+                    <td><span class="status status-@StatusJanji.Css(a.Status)">@StatusJanji.Label(a.Status)</span></td>
+                    <td>
+                        <div class="cell-actions">
+                            @if (Model.Admin)
+                            {
+                                @if (st == StatusJanji.Pending)
+                                {
+                                    <form asp-action="Konfirmasi" asp-route-id="@a.Id" method="post"><button class="btn btn-good btn-sm" type="submit">Konfirmasi</button></form>
+                                    <form asp-action="Tolak" asp-route-id="@a.Id" method="post"><button class="btn btn-danger-quiet btn-sm" type="submit">Tolak</button></form>
+                                }
+                                else if (st == StatusJanji.Confirmed)
+                                {
+                                    <form asp-action="Selesai" asp-route-id="@a.Id" method="post"><button class="btn btn-quiet btn-sm" type="submit">Tandai selesai</button></form>
+                                }
+                            }
+                            else if (st is StatusJanji.Pending or StatusJanji.Confirmed)
+                            {
+                                <form asp-action="Batal" asp-route-id="@a.Id" method="post" onsubmit="return confirm('Batalkan janji temu ini?');">
+                                    <button class="btn btn-danger-quiet btn-sm" type="submit">Batalkan</button>
+                                </form>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

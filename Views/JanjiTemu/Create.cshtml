@@ -1,0 +1,58 @@
+@model JanjiTemuCreateVM
+@{
+    ViewData["Title"] = "Buat janji temu";
+    var s = Model.Schedule!;
+}
+
+<div class="page-head"><h1>Buat janji temu</h1></div>
+
+<div class="form-panel">
+    <div class="doc-summary">
+        <b>@s.Doctor?.Name</b>
+        <span>@(s.Doctor?.Specialty?.Name ?? "Umum")</span>
+        <span>Setiap @WaktuHelper.HariIndonesia(s.Day), @WaktuHelper.Jam(s.StartTime) – @WaktuHelper.Jam(s.EndTime)</span>
+    </div>
+
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly"></div>
+        <input type="hidden" asp-for="ScheduleId" />
+
+        <div class="field">
+            <span class="form-label d-block" id="labelTanggal">Pilih tanggal kunjungan</span>
+            @if (!Model.Pilihan.Any())
+            {
+                <div class="form-hint">Belum ada tanggal yang tersedia untuk jadwal ini.</div>
+            }
+            else
+            {
+                <div class="date-options" role="radiogroup" aria-labelledby="labelTanggal">
+                    @foreach (var p in Model.Pilihan)
+                    {
+                        var nilai = p.Tanggal.ToString("yyyy-MM-dd");
+                        var id = "tgl_" + nilai;
+                        <div class="date-option">
+                            <input type="radio" name="Tanggal" id="@id" value="@nilai"
+                                   checked="@(Model.Tanggal == p.Tanggal)" disabled="@(p.Sisa == 0)" />
+                            <label for="@id">
+                                <b>@WaktuHelper.FormatPendek(p.Tanggal)</b>
+                                <small>@(p.Sisa == 0 ? "Kuota penuh" : $"Sisa kuota {p.Sisa}")</small>
+                            </label>
+                        </div>
+                    }
+                </div>
+            }
+            <span asp-validation-for="Tanggal" class="field-error"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Keluhan" class="form-label"></label>
+            <textarea asp-for="Keluhan" class="form-control" rows="4" maxlength="500" placeholder="Contoh: demam dan batuk sejak tiga hari lalu"></textarea>
+            <span asp-validation-for="Keluhan" class="field-error"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" disabled="@(!Model.Pilihan.Any())">Kirim janji temu</button>
+            <a class="btn btn-quiet" asp-controller="Jadwal" asp-action="Index">Pilih jadwal lain</a>
+        </div>
+    </form>
+</div>
