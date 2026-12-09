@@ -25,6 +25,7 @@ public class CreateAppointmentRequest
     [Required(ErrorMessage = "Tanggal wajib diisi (format yyyy-MM-dd).")]
     public DateOnly? Tanggal { get; set; }
 
+    [Required(ErrorMessage = "Keluhan wajib diisi.")]
     [StringLength(500)]
     public string? Keluhan { get; set; }
 }
