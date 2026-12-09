@@ -1,0 +1,5 @@
+{
+  "ConnectionStrings": {
+    "Klinik": "server=localhost;port=3306;database=klinik;user=root;password=ISI_PASSWORD_MYSQL_ANDA;"
+  }
+}

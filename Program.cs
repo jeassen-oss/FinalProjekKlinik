@@ -11,13 +11,15 @@ CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
 var connectionString = builder.Configuration.GetConnectionString("Klinik")
     ?? throw new InvalidOperationException("Connection string 'Klinik' belum diisi di appsettings.json");
 
-// XAMPP memakai MariaDB 10.4. Kalau Anda memakai MySQL asli, ganti dengan: new MySqlServerVersion(new Version(8, 0, 36))
+// Versi server dideteksi otomatis, jadi cocok untuk MySQL (Workbench) maupun MariaDB (XAMPP).
 builder.Services.AddDbContext<KlinikDbContext>(options =>
-    options.UseMySql(connectionString, new MariaDbServerVersion(new Version(10, 4, 32))));
+    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -28,13 +30,32 @@ builder.Services
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
         options.Cookie.Name = "klinik.auth";
+
+        // Permintaan ke /api mendapat kode 401/403, bukan pengalihan ke halaman login.
+        options.Events.OnRedirectToLogin = ctx =>
+        {
+            if (ctx.Request.Path.StartsWithSegments("/api")) ctx.Response.StatusCode = 401;
+            else ctx.Response.Redirect(ctx.RedirectUri);
+            return Task.CompletedTask;
+        };
+        options.Events.OnRedirectToAccessDenied = ctx =>
+        {
+            if (ctx.Request.Path.StartsWithSegments("/api")) ctx.Response.StatusCode = 403;
+            else ctx.Response.Redirect(ctx.RedirectUri);
+            return Task.CompletedTask;
+        };
     });
 
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-if (!app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+else
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
