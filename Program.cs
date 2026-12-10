@@ -71,4 +71,7 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
+// Memetakan controller REST API yang memakai atribut [Route]
+app.MapControllers();
+
 app.Run();
